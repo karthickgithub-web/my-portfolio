@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karthick A — Solutions Architect</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #040810;
+  --bg2: #080f1e;
+  --bg3: #0d1828;
+  --accent: #00d4aa;
+  --accent2: #3b82f6;
+  --accent3: #f59e0b;
+  --accent4: #a78bfa;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #475569;
+  --border: rgba(255,255,255,0.07);
+  --card: rgba(255,255,255,0.03);
+  --glow: rgba(0,212,170,0.15);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+.cursor {
+  position: fixed; top: 0; left: 0;
+  width: 12px; height: 12px;
+  background: var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: screen;
+}
+.cursor-ring {
+  position: fixed; top: 0; left: 0;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(0,212,170,0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+}
+body:hover .cursor { opacity: 1; }
+
+/* CANVAS BACKGROUND */
+#bgCanvas {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* CONTENT WRAPPER */
+.content { position: relative; z-index: 1; }
+
+/* NAV */
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 3rem;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0;
+  background: rgba(4,8,16,0.85);
+  backdrop-filter: blur(20px);
+  z-index: 100;
+  animation: slideDown 0.6s ease both;
+}
+@keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.nav-logo {
+  font-family: 'Space Mono', monospace;
+  font-size: 16px;
+  color: var(--accent);
+  letter-spacing: 3px;
+  position: relative;
+}
+.nav-logo::after {
+  content: '';
+  position: absolute; bottom: -4px; left: 0;
+  width: 100%; height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.3s;
+}
+.nav-logo:hover::after { transform: scaleX(1); }
+
+.nav-links { display: flex; gap: 2rem; }
+.nav-links a {
+  font-size: 12px;
+  color: var(--text3);
+  text-decoration: none;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: color 0.2s;
+  font-family: 'Space Mono', monospace;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute; bottom: -4px; left: 0;
+  width: 0; height: 1px;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+.nav-links a:hover { color: var(--accent); }
+.nav-links a:hover::after { width: 100%; }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 0 3rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-grid-line {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image:
+    linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+.hero-content { max-width: 720px; }
+
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1.5rem;
+  animation: fadeUp 0.8s ease 0.2s both;
+}
+.hero-eyebrow-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(0,212,170,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(0,212,170,0); }
+}
+.hero-eyebrow-text {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.hero-name {
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  margin-bottom: 0.5rem;
+  animation: fadeUp 0.8s ease 0.35s both;
+  letter-spacing: -2px;
+}
+.hero-name .highlight {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--accent);
+  position: relative;
+}
+.hero-title {
+  font-size: clamp(1rem, 2.5vw, 1.4rem);
+  color: var(--accent);
+  font-family: 'Space Mono', monospace;
+  margin-bottom: 1.5rem;
+  animation: fadeUp 0.8s ease 0.5s both;
+  letter-spacing: 1px;
+}
+.hero-desc {
+  font-size: 16px;
+  color: var(--text2);
+  max-width: 560px;
+  line-height: 1.8;
+  margin-bottom: 2.5rem;
+  animation: fadeUp 0.8s ease 0.65s both;
+}
+
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 2.5rem;
+  animation: fadeUp 0.8s ease 0.75s both;
+}
+.badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text3);
+  letter-spacing: 1px;
+  transition: border-color 0.2s, color 0.2s;
+}
+.badge:hover { border-color: var(--accent); color: var(--accent); }
+.badge.hot { border-color: rgba(0,212,170,0.3); color: var(--accent); background: rgba(0,212,170,0.05); }
+.badge.blue { border-color: rgba(59,130,246,0.3); color: var(--accent2); background: rgba(59,130,246,0.05); }
+
+.cta-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  animation: fadeUp 0.8s ease 0.9s both;
+}
+.btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  padding: 12px 24px;
+  border-radius: 6px;
+  text-decoration: none;
+  letter-spacing: 1px;
+  transition: all 0.25s;
+  border: none;
+  cursor: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #040810;
+  font-weight: 700;
+}
+.btn-primary:hover {
+  background: #00b894;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,212,170,0.3);
+}
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-outline:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 2rem; left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: fadeIn 1s ease 1.5s both;
+}
+.scroll-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.scroll-line {
+  width: 1px; height: 50px;
+  background: linear-gradient(var(--accent), transparent);
+  animation: scrollPulse 2s infinite;
+}
+@keyframes scrollPulse {
+  0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+  50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+/* STATS */
+.stats-section {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.stats-section::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: shimmer 3s infinite;
+}
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.stat {
+  padding: 2rem;
+  text-align: center;
+  border-right: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.stat:last-child { border-right: none; }
+.stat::after {
+  content: '';
+  position: absolute; bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 2px;
+  background: var(--accent);
+  transition: width 0.4s;
+}
+.stat:hover::after { width: 80%; }
+.stat-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--accent);
+  display: block;
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 1px;
+  margin-top: 4px;
+  font-family: 'Space Mono', monospace;
+}
+
+/* SECTIONS */
+.section {
+  padding: 5rem 3rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.section-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-tag::before {
+  content: '';
+  width: 20px; height: 1px;
+  background: var(--accent);
+}
+h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  letter-spacing: -1px;
+}
+.section-sub {
+  font-size: 14px;
+  color: var(--text3);
+  margin-bottom: 3rem;
+}
+
+/* REVEAL ANIMATIONS */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+.reveal-delay-5 { transition-delay: 0.5s; }
+.reveal-delay-6 { transition-delay: 0.6s; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* PROJECTS */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.project-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.project-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  transform: scaleX(0);
+  transition: transform 0.4s;
+}
+.project-card:hover {
+  border-color: rgba(0,212,170,0.25);
+  transform: translateY(-4px);
+  background: rgba(0,212,170,0.04);
+}
+.project-card:hover::before { transform: scaleX(1); }
+
+.project-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.client-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: 1px;
+}
+.ct-pharma { color: #a78bfa; background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.2); }
+.ct-fintech { color: var(--accent2); background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); }
+.ct-banking { color: #34d399; background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.2); }
+.ct-media { color: var(--accent3); background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); }
+.ct-aviation { color: #60a5fa; background: rgba(96,165,250,0.1); border: 1px solid rgba(96,165,250,0.2); }
+.ct-infra { color: var(--accent); background: rgba(0,212,170,0.1); border: 1px solid rgba(0,212,170,0.2); }
+.project-year { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--text3); }
+.project-name { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.project-company { font-size: 11px; color: var(--text3); }
+.project-desc { font-size: 12px; color: var(--text2); line-height: 1.7; flex: 1; }
+.project-impact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: rgba(0,212,170,0.07);
+  border: 1px solid rgba(0,212,170,0.18);
+  color: var(--accent);
+}
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+.tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text3);
+}
+
+/* SKILLS */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.skill-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.skill-card.ai-skill {
+  border-color: rgba(0,212,170,0.2);
+  background: rgba(0,212,170,0.03);
+}
+.skill-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(0,212,170,0.3);
+}
+.skill-icon-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.skill-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+.new-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: rgba(0,212,170,0.1);
+  color: var(--accent);
+  border: 1px solid rgba(0,212,170,0.25);
+}
+.skill-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.skill-sub { font-size: 11px; color: var(--text3); line-height: 1.5; }
+.skill-bar {
+  height: 2px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.skill-fill {
+  height: 100%;
+  border-radius: 2px;
+  width: 0;
+  transition: width 1.5s ease;
+}
+.fill-teal { background: var(--accent); }
+.fill-blue { background: var(--accent2); }
+.fill-amber { background: var(--accent3); }
+.fill-purple { background: var(--accent4); }
+
+/* AI BANNER */
+.ai-banner {
+  border: 1px solid rgba(0,212,170,0.2);
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  background: rgba(0,212,170,0.03);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.ai-banner::before {
+  content: '';
+  position: absolute; top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,212,170,0.06), transparent);
+  animation: sweep 4s infinite;
+}
+@keyframes sweep {
+  0% { left: -60%; }
+  100% { left: 150%; }
+}
+.ai-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; animation: pulse 2s infinite; }
+.ai-banner-text { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.ai-banner-text strong { color: var(--accent); font-weight: 500; }
+
+/* EXPERIENCE */
+.timeline { position: relative; padding-left: 2.5rem; }
+.timeline::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(var(--accent), var(--border), transparent);
+}
+.tl-item {
+  position: relative;
+  margin-bottom: 2.5rem;
+  padding-left: 2rem;
+}
+.tl-dot {
+  position: absolute; left: -2.5rem; top: 6px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 3px rgba(0,212,170,0.2), 0 0 16px rgba(0,212,170,0.4);
+  transition: box-shadow 0.3s;
+}
+.tl-dot.blue { background: var(--accent2); box-shadow: 0 0 0 3px rgba(59,130,246,0.2), 0 0 16px rgba(59,130,246,0.4); }
+.tl-dot.amber { background: var(--accent3); box-shadow: 0 0 0 3px rgba(245,158,11,0.2), 0 0 16px rgba(245,158,11,0.4); }
+.tl-item:hover .tl-dot { box-shadow: 0 0 0 6px rgba(0,212,170,0.15), 0 0 24px rgba(0,212,170,0.6); }
+.tl-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  transition: all 0.3s;
+}
+.tl-card:hover { border-color: rgba(0,212,170,0.2); transform: translateX(4px); }
+.tl-meta { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--text3); margin-bottom: 4px; letter-spacing: 1px; }
+.tl-company { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+.tl-role { font-size: 12px; color: var(--accent); margin-bottom: 8px; font-family: 'Space Mono', monospace; letter-spacing: 0.5px; }
+.tl-desc { font-size: 13px; color: var(--text2); line-height: 1.7; }
+
+/* COMPANIES */
+.logo-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+.logo-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  transition: all 0.3s;
+  cursor: default;
+}
+.logo-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0,212,170,0.3);
+  background: rgba(0,212,170,0.04);
+}
+.logo-wrap {
+  width: 52px; height: 52px;
+  border-radius: 10px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 5px;
+}
+.logo-wrap img { width: 40px; height: 40px; object-fit: contain; }
+.logo-monogram {
+  width: 52px; height: 52px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 12px;
+}
+.logo-name { font-size: 11px; font-weight: 500; color: var(--text2); text-align: center; line-height: 1.3; }
+.logo-meta { font-size: 10px; color: var(--text3); font-family: 'Space Mono', monospace; }
+
+/* CERTIFICATIONS */
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+}
+.cert-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  transition: all 0.3s;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cert-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 1px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cert-card:hover { transform: translateY(-4px); }
+.cert-card.aws:hover { border-color: rgba(255,153,0,0.4); }
+.cert-card.aws::before { background: linear-gradient(90deg, transparent, #ff9900, transparent); }
+.cert-card.azure:hover { border-color: rgba(0,120,212,0.4); }
+.cert-card.azure::before { background: linear-gradient(90deg, transparent, #0078d4, transparent); }
+.cert-card.oracle:hover { border-color: rgba(200,16,46,0.4); }
+.cert-card.oracle::before { background: linear-gradient(90deg, transparent, #c8102e, transparent); }
+.cert-card.safe:hover { border-color: rgba(167,139,250,0.4); }
+.cert-card.safe::before { background: linear-gradient(90deg, transparent, #a78bfa, transparent); }
+.cert-card.anthropic:hover { border-color: rgba(0,212,170,0.4); }
+.cert-card.anthropic::before { background: linear-gradient(90deg, transparent, #00d4aa, transparent); }
+.cert-card:hover::before { opacity: 1; }
+.cert-ring {
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid;
+  background: #fff;
+  overflow: hidden;
+  padding: 6px;
+  transition: transform 0.3s;
+}
+.cert-card:hover .cert-ring { transform: scale(1.1) rotate(5deg); }
+.cert-ring img { width: 36px; height: 36px; object-fit: contain; }
+.cert-name { font-size: 11px; font-weight: 500; color: var(--text); line-height: 1.4; }
+.cert-issuer { font-size: 10px; color: var(--text3); font-family: 'Space Mono', monospace; letter-spacing: 0.5px; }
+.cert-yr {
+  font-size: 9px;
+  font-family: 'Space Mono', monospace;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-top: 2px;
+}
+
+/* LEARNING */
+.learning-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.learning-card {
+  background: var(--card);
+  border: 1px solid rgba(0,212,170,0.2);
+  border-radius: 14px;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+.learning-card::after {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: rgba(0,212,170,0.05);
+  transform: translate(30px,-30px);
+  transition: transform 0.4s;
+}
+.learning-card:hover { border-color: rgba(0,212,170,0.4); transform: translateY(-3px); }
+.learning-card:hover::after { transform: translate(20px,-20px); }
+.learn-badge {
+  display: inline-block;
+  font-family: 'Space Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  background: rgba(0,212,170,0.1);
+  padding: 3px 10px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.learning-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.learning-desc { font-size: 12px; color: var(--text2); line-height: 1.7; }
+
+/* CONTACT */
+.contact-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 3rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.contact-box::before {
+  content: '';
+  position: absolute; top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(ellipse at center, rgba(0,212,170,0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+.contact-box h3 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.75rem; letter-spacing: -0.5px; }
+.contact-box p { font-size: 14px; color: var(--text2); margin-bottom: 2rem; max-width: 400px; margin-left: auto; margin-right: auto; }
+.contact-links { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.contact-link {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text2);
+  text-decoration: none;
+  letter-spacing: 1px;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.contact-link:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+/* FOOTER */
+footer {
+  padding: 2rem 3rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 1px;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: rgba(0,212,170,0.3); border-radius: 4px; }
+
+/* SECTION DIVIDER */
+.divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+@media (max-width: 768px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .hero { padding: 2rem 1.5rem; min-height: auto; padding-top: 4rem; }
+  .stats-section { grid-template-columns: repeat(2,1fr); }
+  .section { padding: 3rem 1.5rem; }
+  .learning-grid { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="content">
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">KA</span>
+  <div class="nav-links">
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#companies">Companies</a>
+    <a href="#certifications">Certs</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-line"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-dot"></div>
+      <span class="hero-eyebrow-text">Available for opportunities</span>
+    </div>
+    <h1 class="hero-name">Karthick <span class="highlight">A</span></h1>
+    <div class="hero-title">// Solutions Architect &amp; AI Automation Engineer</div>
+    <p class="hero-desc">13+ years transforming enterprise cloud challenges into scalable, intelligent architectures. Bridging AWS, Azure &amp; Oracle Cloud with next-generation AI automation using Claude and n8n.</p>
+    <div class="hero-badges">
+      <span class="badge hot">AWS Certified</span>
+      <span class="badge hot">Azure Expert</span>
+      <span class="badge hot">Oracle Cloud</span>
+      <span class="badge blue">SAFe 6 · 2025</span>
+      <span class="badge">Claude AI</span>
+      <span class="badge">n8n Automation</span>
+      <span class="badge">Chennai, India</span>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="mailto:karthick.anburajan16@gmail.com">✉ Get in touch</a>
+      <a class="btn btn-outline" href="https://www.linkedin.com/in/karthick-jh" target="_blank">LinkedIn ↗</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span class="scroll-label">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-section">
+  <div class="stat reveal"><span class="stat-num" data-count="13">0</span><span class="stat-label">Years Experience</span></div>
+  <div class="stat reveal reveal-delay-1"><span class="stat-num" data-count="9">0</span><span class="stat-label">Certifications</span></div>
+  <div class="stat reveal reveal-delay-2"><span class="stat-num" data-count="10">0</span><span class="stat-label">Enterprise Clients</span></div>
+  <div class="stat reveal reveal-delay-3"><span class="stat-num" data-count="300">0</span><span class="stat-label">Servers Migrated</span></div>
+</div>
+
+<!-- PROJECTS -->
+<div class="section" id="projects">
+  <div class="section-tag reveal">Featured projects</div>
+  <h2 class="reveal">What I've built</h2>
+  <p class="section-sub reveal">Delivered across pharma, fintech, banking, OTT, aviation &amp; enterprise IT</p>
+
+  <div class="project-grid">
+    <div class="project-card reveal reveal-delay-1">
+      <div class="project-header">
+        <span class="client-tag ct-pharma">Pharma</span>
+        <span class="project-year">2023–2026</span>
+      </div>
+      <div class="project-name">AstraZeneca OMICS &amp; Imaging Platform</div>
+      <div class="project-company">EY · AWS</div>
+      <div class="project-desc">Migrated legacy AWS accounts to a new Landing Zone for life-sciences OMICS and Imaging workloads. Designed blueprints, DR strategy, and cross-domain data architecture with CloudWatch, Grafana, and Prometheus.</div>
+      <div class="project-impact">⚡ GenAI alarm remediation</div>
+      <div class="project-tags">
+        <span class="tag">AWS Landing Zone</span><span class="tag">CloudWatch</span><span class="tag">Grafana</span><span class="tag">GenAI</span><span class="tag">DR Strategy</span>
+      </div>
+    </div>
+    <div class="project-card reveal reveal-delay-2">
+      <div class="project-header">
+        <span class="client-tag ct-fintech">Fintech</span>
+        <span class="project-year">2021–2023</span>
+      </div>
+      <div class="project-name">CTOS Malaysia — Cloud Migration</div>
+      <div class="project-company">Cloud Kinetics · AWS &amp; Azure</div>
+      <div class="project-desc">Led solution architecture for Malaysia's leading credit reporting agency. Defined multi-cloud migration strategy, blueprints, and deep architectural discussions for cloud deployment.</div>
+      <div class="project-impact">🌏 Multi-cloud strategy delivered</div>
+      <div class="project-tags">
+        <span class="tag">AWS</span><span class="tag">Azure</span><span class="tag">Architecture</span><span class="tag">Migration</span>
+      </div>
+    </div>
+    <div class="project-card reveal reveal-delay-3">
+      <div class="project-header">
+        <span class="client-tag ct-banking">Banking</span>
+        <span class="project-year">2021–2023</span>
+      </div>
+      <div class="project-name">Bank Danamon Indonesia</div>
+      <div class="project-company">Cloud Kinetics · AWS</div>
+      <div class="project-desc">Built cloud architecture solutions for a major Indonesian bank. Delivered discovery, solution definitions, enterprise demos, and deployed AWS Landing Zone for a short-term engagement in Indonesia.</div>
+      <div class="project-impact">🏦 Enterprise banking cloud</div>
+      <div class="project-tags">
+        <span class="tag">AWS Landing Zone</span><span class="tag">Architecture</span><span class="tag">Banking</span>
+      </div>
+    </div>
+    <div class="project-card reveal reveal-delay-1">
+      <div class="project-header">
+        <span class="client-tag ct-media">OTT / Media</span>
+        <span class="project-year">2019–2020</span>
+      </div>
+      <div class="project-name">Sony LIV — OTT Platform Operations</div>
+      <div class="project-company">Cloud Kinetics · AWS</div>
+      <div class="project-desc">Managed critical incidents and scaling for one of India's largest OTT streaming platforms. Dynamically scaled AWS resources for live events. Automated server lifecycle ops with IaC.</div>
+      <div class="project-impact">📺 High-scale event ops</div>
+      <div class="project-tags">
+        <span class="tag">AWS</span><span class="tag">IaC</span><span class="tag">Auto Scaling</span><span class="tag">CI/CD</span>
+      </div>
+    </div>
+    <div class="project-card reveal reveal-delay-2">
+      <div class="project-header">
+        <span class="client-tag ct-aviation">Aviation</span>
+        <span class="project-year">2019–2020</span>
+      </div>
+      <div class="project-name">Singapore Airlines — Cloud Managed Services</div>
+      <div class="project-company">Cloud Kinetics · AWS</div>
+      <div class="project-desc">Provided cloud managed services for Singapore Airlines. Handled critical incidents, FinOps audits with RI/Savings Plan recommendations, and enforced security best practices.</div>
+      <div class="project-impact">💰 FinOps cost savings</div>
+      <div class="project-tags">
+        <span class="tag">AWS</span><span class="tag">FinOps</span><span class="tag">RI / Savings Plans</span><span class="tag">Security</span>
+      </div>
+    </div>
+    <div class="project-card reveal reveal-delay-3">
+      <div class="project-header">
+        <span class="client-tag ct-infra">Infrastructure</span>
+        <span class="project-year">2017–2019</span>
+      </div>
+      <div class="project-name">Standard Chartered Bank — P2V Migration</div>
+      <div class="project-company">Standard Chartered · Azure &amp; VMware</div>
+      <div class="project-desc">Completed Physical-to-Virtual migration of 300+ servers to VMware private cloud. Set up Azure VM monitoring, managed OS patching for Windows &amp; Linux, Azure AD identity operations.</div>
+      <div class="project-impact">🖥️ 300+ servers migrated</div>
+      <div class="project-tags">
+        <span class="tag">VMware</span><span class="tag">Azure</span><span class="tag">P2V</span><span class="tag">AD</span><span class="tag">Linux</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- SKILLS -->
+<div class="section" id="skills">
+  <div class="section-tag reveal">Core expertise</div>
+  <h2 class="reveal">What I do</h2>
+  <p class="section-sub reveal">Cloud architecture, DevOps, and AI-powered automation</p>
+
+  <div class="ai-banner reveal">
+    <div class="ai-pulse"></div>
+    <div class="ai-banner-text"><strong>Now specialising in AI-native automation</strong> — combining 13+ years of cloud depth with Claude AI agents and n8n workflows to build the next generation of self-healing, intelligent enterprise infrastructure.</div>
+  </div>
+
+  <div class="skills-grid">
+    <div class="skill-card reveal reveal-delay-1">
+      <div class="skill-icon-row">
+        <div class="skill-icon" style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.2)">☁️</div>
+      </div>
+      <div class="skill-name">Cloud Architecture</div>
+      <div class="skill-sub">AWS · Azure · Oracle Cloud · Landing Zones · DR Strategy</div>
+      <div class="skill-bar"><div class="skill-fill fill-blue" data-width="95"></div></div>
+    </div>
+    <div class="skill-card reveal reveal-delay-2">
+      <div class="skill-icon-row">
+        <div class="skill-icon" style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.2)">🔀</div>
+      </div>
+      <div class="skill-name">Migration &amp; Governance</div>
+      <div class="skill-sub">CloudEndure · MGN · AWS SCP · Risk Assessment</div>
+      <div class="skill-bar"><div class="skill-fill fill-blue" data-width="90"></div></div>
+    </div>
+    <div class="skill-card reveal reveal-delay-3">
+      <div class="skill-icon-row">
+        <div class="skill-icon" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.2)">📊</div>
+      </div>
+      <div class="skill-name">Observability</div>
+      <div class="skill-sub">CloudWatch · Grafana · Prometheus · Logging</div>
+      <div class="skill-bar"><div class="skill-fill fill-amber" data-width="85"></div></div>
+    </div>
+    <div class="skill-card reveal reveal-delay-4">
+      <div class="skill-icon-row">
+        <div class="skill-icon" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.2)">🏗️</div>
+      </div>
+      <div class="skill-name">IaC &amp; DevOps</div>
+      <div class="skill-sub">Terraform · CloudFormation · Helm · CI/CD Pipelines</div>
+      <div class="skill-bar"><div class="skill-fill fill-amber" data-width="85"></div></div>
+    </div>
+    <div class="skill-card reveal reveal-delay-5">
+      <div class="skill-icon-row">
+        <div class="skill-icon" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.2)">🐳</div>
+      </div>
+      <div class="skill-name">Containers &amp; Kubernetes</div>
+      <div class="skill-sub">Docker · Kubernetes · EKS · Helm · Microservices</div>
+      <div class="skill-bar"><div class="skill-fill fill-amber" data-width="78"></div></div>
+    </div>
+    <div class="skill-card reveal reveal-delay-6">
+      <div class="skill-icon-row">
+        <div class="skill-icon" style="background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.2)">💰</div>
+      </div>
+      <div class="skill-name">FinOps &amp; Cost Optimisation</div>
+      <div class="skill-sub">RI · Savings Plans · Account Audits · Tuning</div>
+      <div class="skill-bar"><div class="skill-fill fill-purple" data-width="82"></div></div>
+    </div>
+    <div class="skill-card ai-skill reveal reveal-delay-1">
+      <div class="skill-icon-row">
+        <div class="skill-icon" style="background:rgba(0,212,170,0.12);border:1px solid rgba(0,212,170,0.2)">🤖</div>
+        <span class="new-badge">NEW</span>
+      </div>
+      <div class="skill-name">AI Automation with Claude</div>
+      <div class="skill-sub">Claude AI Agents · Agentic Architecture · Prompt Engineering · Enterprise AI Design</div>
+      <div class="skill-bar"><div class="skill-fill fill-teal" data-width="68"></div></div>
+    </div>
+    <div class="skill-card ai-skill reveal reveal-delay-2">
+      <div class="skill-icon-row">
+        <div class="skill-icon" style="background:rgba(0,212,170,0.12);border:1px solid rgba(0,212,170,0.2)">🔁</div>
+        <span class="new-badge">NEW</span>
+      </div>
+      <div class="skill-name">n8n Workflow Automation</div>
+      <div class="skill-sub">Agentic Pipelines · API Orchestration · Cloud + AI Connectors</div>
+      <div class="skill-bar"><div class="skill-fill fill-teal" data-width="65"></div></div>
+    </div>
+    <div class="skill-card ai-skill reveal reveal-delay-3">
+      <div class="skill-icon-row">
+        <div class="skill-icon" style="background:rgba(0,212,170,0.12);border:1px solid rgba(0,212,170,0.2)">⚡</div>
+        <span class="new-badge">NEW</span>
+      </div>
+      <div class="skill-name">AI-powered Cloud Ops</div>
+      <div class="skill-sub">GenAI Alarm Remediation · Self-healing Infra · LLM-driven Incident Response</div>
+      <div class="skill-bar"><div class="skill-fill fill-teal" data-width="72"></div></div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- EXPERIENCE -->
+<div class="section" id="experience">
+  <div class="section-tag reveal">Career journey</div>
+  <h2 class="reveal">Experience</h2>
+  <p class="section-sub reveal">13+ years across enterprise IT, cloud engineering, and solutions architecture</p>
+
+  <div class="timeline">
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-card">
+        <div class="tl-meta">SEP 2023 — APR 2026</div>
+        <div class="tl-company">Ernst &amp; Young (EY)</div>
+        <div class="tl-role">Solutions Architect · Client: AstraZeneca</div>
+        <div class="tl-desc">Led AWS architecture for OMICS &amp; Imaging platforms. Migrated legacy accounts to AWS Landing Zone, designed DR blueprints, cross-domain data architecture, and pioneered GenAI solutions for monitoring automation.</div>
+      </div>
+    </div>
+    <div class="tl-item reveal reveal-delay-1">
+      <div class="tl-dot blue"></div>
+      <div class="tl-card">
+        <div class="tl-meta">JAN 2021 — SEP 2023</div>
+        <div class="tl-company">Cloud Kinetics</div>
+        <div class="tl-role">Solutions Architect · CTOS · Bank Danamon · Lycra</div>
+        <div class="tl-desc">Key architect driving cloud adoption across Malaysia, Indonesia, and the US. Delivered discovery, solution definitions, enterprise demos, and AWS/Azure architecture workshops.</div>
+      </div>
+    </div>
+    <div class="tl-item reveal reveal-delay-2">
+      <div class="tl-dot amber"></div>
+      <div class="tl-card">
+        <div class="tl-meta">SEP 2020 — DEC 2020</div>
+        <div class="tl-company">Inspirisys Solutions</div>
+        <div class="tl-role">Senior Cloud Engineer</div>
+        <div class="tl-desc">AWS &amp; Azure enablement, presales support, and cloud training delivery for enterprise customers considering cloud adoption.</div>
+      </div>
+    </div>
+    <div class="tl-item reveal reveal-delay-3">
+      <div class="tl-dot blue"></div>
+      <div class="tl-card">
+        <div class="tl-meta">MAY 2019 — JUL 2020</div>
+        <div class="tl-company">Cloud Kinetics</div>
+        <div class="tl-role">Senior Cloud Engineer · Sony LIV · Singapore Airlines · CAMS</div>
+        <div class="tl-desc">Managed critical incidents for OTT, Banking and SAP customers. Automated ops, handled IaC deployments, CI/CD pipelines, and FinOps audits.</div>
+      </div>
+    </div>
+    <div class="tl-item reveal reveal-delay-4">
+      <div class="tl-dot"></div>
+      <div class="tl-card">
+        <div class="tl-meta">NOV 2012 — MAY 2019</div>
+        <div class="tl-company">Standard Chartered Bank · via Wipro &amp; Crown Solutions</div>
+        <div class="tl-role">System Administrator</div>
+        <div class="tl-desc">P2V migration of 300+ servers to VMware private cloud, Azure VM monitoring, OS patching for Windows &amp; Linux, and Azure AD identity management at enterprise scale.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- COMPANIES -->
+<div class="section" id="companies">
+  <div class="section-tag reveal">Worked with</div>
+  <h2 class="reveal">Companies &amp; Clients</h2>
+  <p class="section-sub reveal">Employers and enterprise clients across India, Malaysia, Indonesia, Singapore &amp; USA</p>
+
+  <div class="logo-wall" style="margin-bottom:2rem">
+    <div class="logo-card reveal reveal-delay-1">
+      <div class="logo-wrap"><img id="ey-logo" alt="EY"></div>
+      <div class="logo-name">Ernst &amp; Young</div>
+      <div class="logo-meta">2023–2026</div>
+    </div>
+    <div class="logo-card reveal reveal-delay-2">
+      <div class="logo-wrap"><img id="az-logo" alt="AstraZeneca"></div>
+      <div class="logo-name">AstraZeneca</div>
+      <div class="logo-meta">Client · EY</div>
+    </div>
+    <div class="logo-card reveal reveal-delay-3">
+      <div class="logo-wrap"><img id="ck-logo" alt="Cloud Kinetics"></div>
+      <div class="logo-name">Cloud Kinetics</div>
+      <div class="logo-meta">2019–2023</div>
+    </div>
+    <div class="logo-card reveal reveal-delay-4">
+      <div class="logo-wrap"><img id="ins-logo" alt="Inspirisys"></div>
+      <div class="logo-name">Inspirisys</div>
+      <div class="logo-meta">2020</div>
+    </div>
+    <div class="logo-card reveal reveal-delay-5">
+      <div class="logo-wrap"><img id="scb-logo" alt="Standard Chartered"></div>
+      <div class="logo-name">Standard Chartered</div>
+      <div class="logo-meta">2012–2019</div>
+    </div>
+    <div class="logo-card reveal reveal-delay-6">
+      <div class="logo-wrap"><img id="wipro-logo" alt="Wipro"></div>
+      <div class="logo-name">Wipro</div>
+      <div class="logo-meta">2012–2017</div>
+    </div>
+  </div>
+
+  <p class="section-sub" style="margin-bottom:1.5rem;margin-top:1rem">Key client portfolio</p>
+  <div class="logo-wall">
+    <div class="logo-card reveal reveal-delay-1">
+      <div class="logo-wrap"><img id="sony-logo" alt="Sony LIV"></div>
+      <div class="logo-name">Sony LIV</div>
+      <div class="logo-meta">OTT · India</div>
+    </div>
+    <div class="logo-card reveal reveal-delay-2">
+      <div class="logo-wrap"><img id="sia-logo" alt="Singapore Airlines"></div>
+      <div class="logo-name">Singapore Airlines</div>
+      <div class="logo-meta">Aviation · SG</div>
+    </div>
+    <div class="logo-card reveal reveal-delay-3">
+      <div id="ctos-mono" class="logo-monogram" style="background:rgba(245,158,11,0.12);color:#f59e0b;border:1px solid rgba(245,158,11,0.2)">CTOS</div>
+      <div class="logo-name">CTOS Malaysia</div>
+      <div class="logo-meta">Fintech · MY</div>
+    </div>
+    <div class="logo-card reveal reveal-delay-4">
+      <div class="logo-wrap"><img id="danamon-logo" alt="Bank Danamon"></div>
+      <div class="logo-name">Bank Danamon</div>
+      <div class="logo-meta">Banking · ID</div>
+    </div>
+    <div class="logo-card reveal reveal-delay-5">
+      <div id="lycra-mono" class="logo-monogram" style="background:rgba(167,139,250,0.12);color:#a78bfa;border:1px solid rgba(167,139,250,0.2)">LYC</div>
+      <div class="logo-name">Lycra</div>
+      <div class="logo-meta">Retail · US</div>
+    </div>
+    <div class="logo-card reveal reveal-delay-6">
+      <div class="logo-wrap"><img id="cams-logo" alt="CAMS"></div>
+      <div class="logo-name">CAMS India</div>
+      <div class="logo-meta">Fintech · IN</div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- CERTIFICATIONS -->
+<div class="section" id="certifications">
+  <div class="section-tag reveal">Credentials</div>
+  <h2 class="reveal">Certifications</h2>
+  <p class="section-sub reveal">9 active certifications across cloud, AI, and enterprise architecture</p>
+
+  <div class="cert-grid">
+    <div class="cert-card aws reveal reveal-delay-1">
+      <div class="cert-ring" style="border-color:rgba(255,153,0,0.5)"><img id="aws-cert" alt="AWS"></div>
+      <div class="cert-name">Solutions Architect Associate</div>
+      <div class="cert-issuer">AWS</div>
+      <div class="cert-yr" style="background:rgba(255,153,0,0.1);color:#f59e0b">Amazon</div>
+    </div>
+    <div class="cert-card azure reveal reveal-delay-2">
+      <div class="cert-ring" style="border-color:rgba(0,120,212,0.5)"><img id="azure-cert1" alt="Azure"></div>
+      <div class="cert-name">Azure Solutions Architect Expert</div>
+      <div class="cert-issuer">Microsoft</div>
+      <div class="cert-yr" style="background:rgba(0,120,212,0.1);color:#60a5fa">2024</div>
+    </div>
+    <div class="cert-card azure reveal reveal-delay-3">
+      <div class="cert-ring" style="border-color:rgba(0,120,212,0.5)"><img id="azure-cert2" alt="Azure"></div>
+      <div class="cert-name">AZ-104 Azure Administrator</div>
+      <div class="cert-issuer">Microsoft</div>
+      <div class="cert-yr" style="background:rgba(0,120,212,0.1);color:#60a5fa">Associate</div>
+    </div>
+    <div class="cert-card azure reveal reveal-delay-4">
+      <div class="cert-ring" style="border-color:rgba(0,120,212,0.5)"><img id="azure-cert3" alt="Azure"></div>
+      <div class="cert-name">AZ-900 Azure Fundamentals</div>
+      <div class="cert-issuer">Microsoft</div>
+      <div class="cert-yr" style="background:rgba(0,120,212,0.1);color:#60a5fa">Fundamentals</div>
+    </div>
+    <div class="cert-card oracle reveal reveal-delay-5">
+      <div class="cert-ring" style="border-color:rgba(200,16,46,0.5)"><img id="oracle-cert1" alt="Oracle"></div>
+      <div class="cert-name">OCI Architect Professional</div>
+      <div class="cert-issuer">Oracle</div>
+      <div class="cert-yr" style="background:rgba(200,16,46,0.1);color:#f87171">2021</div>
+    </div>
+    <div class="cert-card oracle reveal reveal-delay-6">
+      <div class="cert-ring" style="border-color:rgba(200,16,46,0.5)"><img id="oracle-cert2" alt="Oracle"></div>
+      <div class="cert-name">OCI GenAI Professional</div>
+      <div class="cert-issuer">Oracle</div>
+      <div class="cert-yr" style="background:rgba(200,16,46,0.1);color:#f87171">2024</div>
+    </div>
+    <div class="cert-card safe reveal reveal-delay-1">
+      <div class="cert-ring" style="border-color:rgba(167,139,250,0.5);background:#f5f0ff"><span style="font-family:'Space Mono',monospace;font-weight:700;font-size:14px;color:#7c3aed">SAFe</span></div>
+      <div class="cert-name">SAFe 6 Practitioner</div>
+      <div class="cert-issuer">Scaled Agile</div>
+      <div class="cert-yr" style="background:rgba(167,139,250,0.1);color:#a78bfa">2025</div>
+    </div>
+    <div class="cert-card reveal reveal-delay-2" style="border-color:rgba(0,200,150,0.2)">
+      <div class="cert-ring" style="border-color:rgba(0,200,150,0.5)"><img id="aviatrix-cert" alt="Aviatrix"></div>
+      <div class="cert-name">Multi-Cloud Networking ACE</div>
+      <div class="cert-issuer">Aviatrix</div>
+      <div class="cert-yr" style="background:rgba(0,212,170,0.1);color:#00d4aa">ACE</div>
+    </div>
+    <div class="cert-card anthropic reveal reveal-delay-3">
+      <div class="cert-ring" style="border-color:rgba(0,212,170,0.5)"><img id="anthropic-cert" alt="Anthropic"></div>
+      <div class="cert-name">Claude Code in Action</div>
+      <div class="cert-issuer">Anthropic</div>
+      <div class="cert-yr" style="background:rgba(0,212,170,0.1);color:#00d4aa">2025</div>
+      <span class="new-badge">NEW</span>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- LEARNING -->
+<div class="section">
+  <div class="section-tag reveal">On the frontier</div>
+  <h2 class="reveal">Currently learning</h2>
+  <p class="section-sub reveal">Upskilling at the intersection of cloud and AI</p>
+
+  <div class="learning-grid">
+    <div class="learning-card reveal reveal-delay-1">
+      <div class="learn-badge">LEARNING NOW</div>
+      <div class="learning-title">🧠 Claude AI Architect Foundation</div>
+      <div class="learning-desc">Mastering Anthropic's Claude for enterprise AI architecture — agent design, prompt engineering, and building AI-native systems at scale. Certified in Claude Code in Action.</div>
+    </div>
+    <div class="learning-card reveal reveal-delay-2">
+      <div class="learn-badge">LEARNING NOW</div>
+      <div class="learning-title">🔁 n8n Agentic Workflows</div>
+      <div class="learning-desc">Building intelligent automation pipelines that connect cloud services, AI models, and APIs into autonomous workflows for enterprise use cases and self-healing infrastructure.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- CONTACT -->
+<div class="section" id="contact">
+  <div class="contact-box reveal">
+    <h3>Let's build something intelligent</h3>
+    <p>Open to cloud architecture, AI-native systems, and enterprise transformation conversations.</p>
+    <div class="contact-links">
+      <a class="contact-link" href="mailto:karthick.anburajan16@gmail.com">✉ karthick.anburajan16@gmail.com</a>
+      <a class="contact-link" href="https://www.linkedin.com/in/karthick-jh" target="_blank">in LinkedIn ↗</a>
+      <a class="contact-link" href="tel:+917695962719">📞 +91 7695962719</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span>Karthick Anburajan · Solutions Architect · Chennai, India</span>
+  <span>© 2026</span>
+</footer>
+
+</div><!-- end .content -->
+
+<script>
+// CUSTOM CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) *.12;
+  ring.style.left = rx+'px';
+  ring.style.top = ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button,.logo-card,.project-card,.skill-card,.cert-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.width='20px'; cursor.style.height='20px'; ring.style.width='50px'; ring.style.height='50px'; });
+  el.addEventListener('mouseleave', () => { cursor.style.width='12px'; cursor.style.height='12px'; ring.style.width='36px'; ring.style.height='36px'; });
+});
+
+// PARTICLE CANVAS
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+const particles = [];
+for (let i = 0; i < 80; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    r: Math.random() * 1.5 + 0.3,
+    alpha: Math.random() * 0.5 + 0.1
+  });
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0,212,170,${p.alpha})`;
+    ctx.fill();
+  });
+  particles.forEach((a, i) => {
+    particles.slice(i+1).forEach(b => {
+      const dx = a.x - b.x, dy = a.y - b.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = `rgba(0,212,170,${0.05 * (1 - dist/120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    });
+  });
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// SCROLL REVEAL
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1 });
+reveals.forEach(el => observer.observe(el));
+
+// COUNTER ANIMATION
+function animCount(el, target) {
+  let current = 0;
+  const step = target / 60;
+  const timer = setInterval(() => {
+    current += step;
+    if (current >= target) { current = target; clearInterval(timer); }
+    el.textContent = Math.floor(current) + (target >= 100 ? '+' : '+');
+  }, 25);
+}
+const countObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const el = e.target.querySelector('[data-count]');
+      if (el) { animCount(el, parseInt(el.dataset.count)); countObs.unobserve(e.target); }
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('.stat').forEach(el => countObs.observe(el));
+
+// SKILL BAR ANIMATION
+const barObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.skill-fill[data-width]').forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+      });
+    }
+  });
+}, { threshold: 0.2 });
+document.querySelectorAll('.skill-card').forEach(el => barObs.observe(el));
+
+// LOGOS via Clearbit
+function setLogo(id, domain, fallbackBg, fallbackColor, fallbackText) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const url = 'https://logo.clearbit.com/' + domain;
+  el.src = url;
+  el.style.width = '40px'; el.style.height = '40px'; el.style.objectFit = 'contain';
+  el.onerror = function() {
+    const wrap = el.closest('.logo-wrap');
+    if (wrap) {
+      wrap.style.background = fallbackBg;
+      wrap.innerHTML = '<span style="font-family:Space Mono,monospace;font-weight:700;font-size:11px;color:' + fallbackColor + '">' + fallbackText + '</span>';
+    }
+  };
+}
+const C = 'logo.clearbit.com/';
+setLogo('ey-logo','ey.com','#ffe600','#000','EY');
+setLogo('az-logo','astrazeneca.com','#00003c','#7ecef4','AZ');
+setLogo('ck-logo','cloudkinetics.com','rgba(0,212,170,0.15)','#00d4aa','CK');
+setLogo('ins-logo','inspirisys.com','rgba(59,130,246,0.15)','#60a5fa','IS');
+setLogo('scb-logo','sc.com','rgba(0,160,90,0.15)','#34d399','SCB');
+setLogo('wipro-logo','wipro.com','rgba(100,160,255,0.15)','#93c5fd','WIP');
+setLogo('sony-logo','sonyliv.com','#000','#fff','SONY');
+setLogo('sia-logo','singaporeair.com','rgba(30,60,120,0.2)','#93c5fd','SIA');
+setLogo('danamon-logo','danamon.co.id','rgba(59,130,246,0.15)','#60a5fa','DAN');
+setLogo('cams-logo','camsonline.com','rgba(0,212,170,0.15)','#00d4aa','CAMS');
+setLogo('aws-cert','aws.amazon.com','rgba(255,153,0,0.1)','#f59e0b','AWS');
+setLogo('azure-cert1','microsoft.com','rgba(0,120,212,0.1)','#60a5fa','MS');
+setLogo('azure-cert2','microsoft.com','rgba(0,120,212,0.1)','#60a5fa','MS');
+setLogo('azure-cert3','microsoft.com','rgba(0,120,212,0.1)','#60a5fa','MS');
+setLogo('oracle-cert1','oracle.com','rgba(200,16,46,0.1)','#f87171','OCI');
+setLogo('oracle-cert2','oracle.com','rgba(200,16,46,0.1)','#f87171','OCI');
+setLogo('aviatrix-cert','aviatrix.com','rgba(0,200,150,0.1)','#00d4aa','AVX');
+setLogo('anthropic-cert','anthropic.com','rgba(0,212,170,0.1)','#00d4aa','ANT');
+</script>
+</body>
+</html>
